@@ -3,6 +3,7 @@
  * "70 · OVERLAYS / Registration states" 2341:1603, "71 · OVERLAYS / Course programs" 2494:3835).
  * Copy is transcribed from the Figma frames; every entity is CMS-ready (see plan/02-screens.md → "Data").
  */
+import type { CourseOverlay } from "@/lib/course-overlay";
 import { routes } from "@/lib/site";
 
 export type Photo = {
@@ -50,11 +51,8 @@ export type Course = {
   modules: string[];
   benefits: string[];
   image: Photo;
-  /**
-   * Desktop card + side preview show only the top-left of the photo (Figma 156.25% crop),
-   * which hides the "HOOKED ACADEMY" lockup baked into the producer artwork.
-   */
-  zoomTopLeft?: boolean;
+  /** Darkening behind the text of the desktop card (src/lib/course-overlay.ts); missing = the default level. */
+  overlay?: CourseOverlay;
 };
 
 const images = {
@@ -225,7 +223,6 @@ export const courses: Course[] = [
       "Tặng kho Sample Pack & Preset trong suốt khóa học.",
     ],
     image: images.producer,
-    zoomTopLeft: true,
   },
   {
     id: "producer-edm",
@@ -255,7 +252,6 @@ export const courses: Course[] = [
       "Tặng kho Sample Pack và Preset sử dụng trong suốt khóa học.",
     ],
     image: images.producer,
-    zoomTopLeft: true,
   },
   {
     id: "flip",
@@ -285,7 +281,6 @@ export const courses: Course[] = [
       "Cơ hội phát hành sản phẩm trên Hooked Label.",
     ],
     image: images.producer,
-    zoomTopLeft: true,
   },
 ];
 

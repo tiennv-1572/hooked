@@ -1,3 +1,4 @@
+import type { CourseOverlay } from "@/lib/course-overlay";
 import type { Entity, ID, ImageRef, PublishStatus } from "./shared";
 
 /** Academy domain: courses, students, registrations (leads) and the two page singletons. */
@@ -27,8 +28,8 @@ export type Course = Entity & {
   modules: string[];
   benefits: string[];
   image: ImageRef;
-  /** Show only the top-left of the photo on the desktop card (hides baked-in lockups). */
-  zoomTopLeft?: boolean;
+  /** Darkening behind the text of the desktop card ("Lớp phủ sau chữ"); missing = DEFAULT_COURSE_OVERLAY. */
+  overlay?: CourseOverlay;
   status: PublishStatus;
   order: number;
 };
@@ -42,11 +43,6 @@ export type Student = Entity & {
   /** "Hooked Academy". */
   affiliation: string;
   portrait: ImageRef;
-  /**
-   * Optional portrait crop used by cards: the photo is drawn `scale` × the frame width, left-aligned, and shifted
-   * up by `top` (fraction of the drawn width, e.g. 0.04) — same maths as the site's `StudentPhoto`.
-   */
-  crop?: { scale: number; top: number };
   /** Story shown in the reader — HTML from the rich-text editor (sanitized again on the server). */
   story: string;
   /** Featured in the Academy page story carousel. */

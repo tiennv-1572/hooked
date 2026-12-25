@@ -4,6 +4,8 @@
  * - Blog posts: paragraph blocks move from inline markdown (`text`) to rich-text HTML (`html`) and consecutive
  *   paragraphs merge into one block; the `excerpt` field is dropped (the index card text comes from the intro);
  *   the intro moves from inline markdown to rich-text HTML.
+ * - Courses: the retired `zoomTopLeft` crop flag is removed (it outlived its CMS setting and kept cropping new photos).
+ * - Students: the retired portrait `crop` is removed; portraits are shown as uploaded.
  */
 import { loadEnvConfig } from "@next/env";
 
@@ -50,6 +52,30 @@ async function main() {
     updated += 1;
   }
   console.log(`✔ posts: ${updated}/${rows.length} migrated (rich-text paragraphs and intro, no excerpt)`);
+
+  const courses = await db.select({ id: schema.courses.id, doc: schema.courses.doc }).from(schema.courses);
+  let cleared = 0;
+  for (const row of courses) {
+    const doc = (row.doc ?? {}) as Record<string, unknown>;
+    if (!("zoomTopLeft" in doc)) continue;
+    const { zoomTopLeft: _zoomTopLeft, ...rest } = doc;
+    void _zoomTopLeft;
+    await db.update(schema.courses).set({ doc: rest }).where(eq(schema.courses.id, row.id));
+    cleared += 1;
+  }
+  console.log(`✔ courses: ${cleared}/${courses.length} cleaned (retired zoomTopLeft crop flag)`);
+
+  const students = await db.select({ id: schema.students.id, doc: schema.students.doc }).from(schema.students);
+  let uncropped = 0;
+  for (const row of students) {
+    const doc = (row.doc ?? {}) as Record<string, unknown>;
+    if (!("crop" in doc)) continue;
+    const { crop: _crop, ...rest } = doc;
+    void _crop;
+    await db.update(schema.students).set({ doc: rest }).where(eq(schema.students.id, row.id));
+    uncropped += 1;
+  }
+  console.log(`✔ students: ${uncropped}/${students.length} cleaned (retired portrait crop)`);
   process.exit(0);
 }
 

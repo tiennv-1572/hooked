@@ -20,7 +20,9 @@ import { Field, FieldError, FieldLabel } from "@/admin/components/ui/field";
 import { Input } from "@/admin/components/ui/input";
 import { imageRefSchema, publishStatusSchema, requiredText } from "@/admin/lib/cms/schemas";
 import type { InfoLine } from "@/admin/lib/cms/types/academy";
+import { COURSE_OVERLAYS, DEFAULT_COURSE_OVERLAY, isCourseOverlay } from "@/lib/course-overlay";
 
+import { CourseOverlayField } from "./course-overlay-field";
 import { PublishStatusField, useCourseCategories } from "./shared";
 
 const lineList = (message: string) => z.array(z.string()).refine((list) => list.some((line) => line.trim()), message);
@@ -41,7 +43,7 @@ const courseSchema = z.object({
   modules: lineList("Thêm ít nhất 1 học phần."),
   benefits: lineList("Thêm ít nhất 1 quyền lợi."),
   image: imageRefSchema("Chọn ảnh khóa học."),
-  zoomTopLeft: z.boolean(),
+  overlay: z.enum(COURSE_OVERLAYS),
   status: publishStatusSchema,
 });
 type CourseForm = z.infer<typeof courseSchema>;
@@ -68,7 +70,7 @@ export function CourseEditor() {
       modules: [""],
       benefits: [""],
       image: undefined as never,
-      zoomTopLeft: false,
+      overlay: DEFAULT_COURSE_OVERLAY,
       status: "draft",
     }),
     toForm: (item) => ({
@@ -83,7 +85,7 @@ export function CourseEditor() {
       modules: [...item.modules],
       benefits: [...item.benefits],
       image: item.image,
-      zoomTopLeft: Boolean(item.zoomTopLeft),
+      overlay: isCourseOverlay(item.overlay) ? item.overlay : DEFAULT_COURSE_OVERLAY,
       status: item.status,
     }),
     toItem: (values, item) => ({
@@ -93,8 +95,6 @@ export function CourseEditor() {
       ),
       modules: clean(values.modules),
       benefits: clean(values.benefits),
-      // Hidden legacy option tied to the current photo: replacing the image drops it.
-      zoomTopLeft: (values.zoomTopLeft && values.image?.url === item?.image?.url) || undefined,
       // New courses go last in the carousel (the adapter assigns max + 1 when order is missing).
       order: item?.order as number,
     }),
@@ -137,6 +137,7 @@ export function CourseEditor() {
     >
       <FormSection title="Ảnh khóa học">
         <ImageField name="image" required aspect="16/9" folder="academy" />
+        <CourseOverlayField />
       </FormSection>
       <FormSection title="Thông tin chung">
         <TextField name="title" label="Tên khóa học" required maxLength={60} placeholder="DJ cơ bản" />

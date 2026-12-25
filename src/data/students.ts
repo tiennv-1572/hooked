@@ -9,14 +9,8 @@ import { routes } from "@/lib/site";
 /** Free text in the CMS ("DJ", "MC HYPE"). */
 export type StudentRole = string;
 
-export type StudentPortrait = Photo & {
-  /**
-   * Optional art-direction crop taken from the Figma photo component (`Stories / Photo / SIMPLE`):
-   * the image is drawn `scale` × the frame width, left-aligned, and shifted up by `top` (fraction of the
-   * image height). Frames using a crop must keep a width/height ratio ≥ 0.73 so the image still covers them.
-   */
-  crop?: { scale: number; top: number };
-};
+/** Student photo, shown cover-cropped to each frame (no per-photo crop settings). */
+export type StudentPortrait = Photo;
 
 export type Student = {
   slug: string;
@@ -148,8 +142,7 @@ export const students: StudentSeed[] = [
     name: "SIMPLE",
     role: "MC HYPE",
     affiliation,
-    // Square poster: Figma crops to the portrait on the left (x 0–70%), hiding the "PROFILE" panel.
-    portrait: { ...portrait("simple", "SIMPLE", 3509, 3508), crop: { scale: 1.4286, top: 0.04 } },
+    portrait: portrait("simple", "SIMPLE", 3509, 3508),
     story: [
       "Sau khóa học MC Chuyên Nghiệp tại Hooked Entertainment, MC Simple khẳng định tư duy điều phối sân khấu nhạy bén và bản lĩnh chuyên nghiệp. Anh liên tục khuấy động loạt tụ điểm giải trí như Sniff, Lism, Shark Club, The Kollab, đồng thời dẫn dắt nhiều sự kiện lớn tại NOXX Citi cùng các trường đại học hàng đầu.",
     ],

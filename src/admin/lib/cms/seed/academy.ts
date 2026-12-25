@@ -44,7 +44,6 @@ export const courseSeed: Course[] = siteCourses.map((course, index) => ({
   modules: [...course.modules],
   benefits: [...course.benefits],
   image: img(course.image),
-  zoomTopLeft: course.zoomTopLeft,
   status: "published",
   order: index,
 }));
@@ -58,7 +57,6 @@ export const studentSeed: Student[] = siteStudents.map((student, index) => {
     role: student.role,
     affiliation: student.affiliation,
     portrait: img(student.portrait),
-    crop: student.portrait.crop,
     story: paragraphsToHtml(student.story),
     featured: Boolean(featured),
     headline: featured?.headline,

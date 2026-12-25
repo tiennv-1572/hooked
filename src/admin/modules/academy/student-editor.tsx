@@ -19,8 +19,6 @@ import { htmlToText } from "@/lib/html-text";
 import { PublishStatusField } from "./shared";
 import { FeaturedSlidePreview, StoryCardPreview } from "./student-portrait";
 
-const DEFAULT_CROP = { scale: 1.4, top: 4 };
-
 const studentSchema = z
   .object({
     id: z.string().optional(),
@@ -28,10 +26,6 @@ const studentSchema = z
     role: requiredText("Nhập vai trò.").max(32, "Tối đa 32 ký tự."),
     affiliation: requiredText("Nhập đơn vị (ví dụ: Hooked Academy).").max(60, "Tối đa 60 ký tự."),
     portrait: imageRefSchema("Chọn ảnh chân dung."),
-    // No longer editable: kept so an existing manual crop still applies on the site.
-    cropEnabled: z.boolean(),
-    cropScale: z.number().min(1, "Tối thiểu 1×.").max(3, "Tối đa 3×."),
-    cropTop: z.number().min(0, "Tối thiểu 0%.").max(60, "Tối đa 60%."),
     story: z.string().refine((html) => Boolean(htmlToText(html)), "Viết câu chuyện."),
     featured: z.boolean(),
     headline: z.string().trim().max(160, "Tối đa 160 ký tự."),
@@ -67,9 +61,6 @@ export function StudentEditor() {
       role: "DJ",
       affiliation: "Hooked Academy",
       portrait: undefined as never,
-      cropEnabled: false,
-      cropScale: DEFAULT_CROP.scale,
-      cropTop: DEFAULT_CROP.top,
       story: "",
       featured: false,
       headline: "",
@@ -81,24 +72,17 @@ export function StudentEditor() {
       role: item.role,
       affiliation: item.affiliation,
       portrait: item.portrait,
-      cropEnabled: Boolean(item.crop),
-      cropScale: item.crop?.scale ?? DEFAULT_CROP.scale,
-      cropTop: item.crop ? Math.round(item.crop.top * 1000) / 10 : DEFAULT_CROP.top,
       story: item.story,
       featured: item.featured,
       headline: item.headline ?? "",
       status: item.status,
     }),
-    toItem: ({ cropEnabled, cropScale, cropTop, headline, ...values }, item) => ({
+    toItem: ({ headline, ...values }, item) => ({
       ...values,
       // Kept for existing students; empty for new ones → the server makes a unique slug from the name.
       slug: item?.slug ?? "",
-      // A stored crop belongs to its photo: replacing the portrait drops it.
-      crop:
-        cropEnabled && values.portrait?.url === item?.portrait?.url
-          ? { scale: Math.round(cropScale * 1000) / 1000, top: Math.round(cropTop * 10) / 1000 }
-          : undefined,
-      headline: headline || undefined,
+      // "" clears it: saving is a JSON PATCH, which leaves `undefined` out (the server would keep the old value).
+      headline: headline.trim(),
       order: item?.order as number,
     }),
   });
@@ -196,14 +180,13 @@ export function StudentEditor() {
 }
 
 function useStudentPreviewValues() {
-  const [name, role, affiliation, portrait, enabled, scale, top, headline] = useWatch({
-    name: ["name", "role", "affiliation", "portrait", "cropEnabled", "cropScale", "cropTop", "headline"],
-  }) as [string, string, string, ImageRef | undefined, boolean, number, number, string];
+  const [name, role, affiliation, portrait, headline] = useWatch({
+    name: ["name", "role", "affiliation", "portrait", "headline"],
+  }) as [string, string, string, ImageRef | undefined, string];
   return {
     name,
     roleLabel: [role, affiliation].filter(Boolean).join(" · "),
     portrait,
-    crop: enabled ? { scale: scale || 1, top: (top || 0) / 100 } : undefined,
     headline,
   };
 }
@@ -228,13 +211,7 @@ function StoryCardSection({ index }: { index: number }) {
   return (
     <FormSection title="Xem trước" description="Thẻ câu chuyện trên trang Học viên tiêu biểu.">
       <div className="mx-auto w-full max-w-64 rounded-[18px] bg-[#050101] p-2">
-        <StoryCardPreview
-          name={values.name}
-          roleLabel={values.roleLabel}
-          portrait={values.portrait}
-          crop={values.crop}
-          index={index}
-        />
+        <StoryCardPreview name={values.name} roleLabel={values.roleLabel} portrait={values.portrait} index={index} />
       </div>
     </FormSection>
   );

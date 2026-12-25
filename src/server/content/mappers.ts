@@ -4,6 +4,7 @@ import type { Post } from "@/admin/lib/cms/types/blog";
 import type { Partner, PartnerCollaboration } from "@/admin/lib/cms/types/pages";
 import type { Project, ProjectCategory } from "@/admin/lib/cms/types/projects";
 import type { ImageRef } from "@/admin/lib/cms/types/shared";
+import { DEFAULT_COURSE_OVERLAY, isCourseOverlay } from "@/lib/course-overlay";
 import { htmlExcerpt, htmlToText } from "@/lib/html-text";
 
 import type {
@@ -58,7 +59,7 @@ export function courseDto(course: Course, categories: CourseCategory[]): CourseD
     modules: course.modules ?? [],
     benefits: course.benefits ?? [],
     image: image(course.image, course.title),
-    zoomTopLeft: Boolean(course.zoomTopLeft),
+    overlay: isCourseOverlay(course.overlay) ? course.overlay : DEFAULT_COURSE_OVERLAY,
   };
 }
 
@@ -69,7 +70,7 @@ export function studentDto(student: Student): StudentDto {
     name: student.name,
     role: student.role,
     affiliation: student.affiliation,
-    portrait: { ...image(student.portrait, student.name), crop: student.crop ?? null },
+    portrait: image(student.portrait, student.name),
     story: sanitizeRichText(student.story),
     featured: Boolean(student.featured),
     headline: student.headline || null,

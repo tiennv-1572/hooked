@@ -1,3 +1,5 @@
+import type { CourseOverlay } from "@/lib/course-overlay";
+
 /*
  * Public API v1 data shapes (DTOs) — what /api/v1/* returns and what the website's Server Components consume.
  * Only published content is exposed; admin-only fields (status, order, notes…) are stripped.
@@ -59,7 +61,8 @@ export type CourseDto = {
   modules: string[];
   benefits: string[];
   image: ImageDto;
-  zoomTopLeft: boolean;
+  /** Darkening behind the text of the desktop card: "strong" | "medium" | "light". */
+  overlay: CourseOverlay;
 };
 
 export type StudentDto = {
@@ -68,7 +71,7 @@ export type StudentDto = {
   name: string;
   role: string;
   affiliation: string;
-  portrait: ImageDto & { crop: { scale: number; top: number } | null };
+  portrait: ImageDto;
   /** Sanitized HTML. */
   story: string;
   featured: boolean;

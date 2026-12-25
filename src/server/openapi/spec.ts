@@ -529,7 +529,12 @@ export function buildOpenApiSpec(siteUrl?: string) {
           modules: arrayOf({ type: "string" }),
           benefits: arrayOf({ type: "string" }),
           image: ref("Image"),
-          zoomTopLeft: { type: "boolean" },
+          overlay: {
+            type: "string",
+            enum: ["strong", "medium", "light"],
+            description: "Lớp phủ tối sau chữ của thẻ khóa học trên máy tính (Đậm / Vừa / Nhẹ)",
+            example: "medium",
+          },
         }),
         Student: obj({
           id: str(),
@@ -537,9 +542,7 @@ export function buildOpenApiSpec(siteUrl?: string) {
           name: str(undefined, "JGRAYSON"),
           role: str("Vai trò, nhập tự do trong CMS", "DJ"),
           affiliation: str(undefined, "Hooked Academy"),
-          portrait: {
-            allOf: [ref("Image"), obj({ crop: nullable(obj({ scale: { type: "number" }, top: { type: "number" } })) })],
-          },
+          portrait: ref("Image"),
           story: str(
             "HTML đã lọc: p, br, strong, em, u, a, ul, ol, li, blockquote (liên kết ngoài có target=_blank)",
             "<p>Sau khóa học DJ Chuyên Nghiệp…</p>",

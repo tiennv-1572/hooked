@@ -2,44 +2,16 @@
 
 import { ArrowUpRight, ImageIcon, Quote } from "lucide-react";
 
-import type { Student } from "@/admin/lib/cms/types/academy";
 import type { ImageRef } from "@/admin/lib/cms/types/shared";
 import { cn } from "@/lib/utils";
 
-export type PortraitCrop = Student["crop"];
-
-/**
- * Student portrait filling its `relative overflow-hidden` parent — same maths as the site's `StudentPhoto`:
- * without crop the photo is cover-cropped; with crop it is drawn `scale` × the frame width, left-aligned and
- * shifted up by `top × scale` of the frame width.
- */
-export function StudentPortrait({
-  portrait,
-  crop,
-  className,
-}: {
-  portrait?: ImageRef | null;
-  crop?: PortraitCrop;
-  className?: string;
-}) {
+/** Student portrait filling its `relative overflow-hidden` parent, cover-cropped like the site's `StudentPhoto`. */
+export function StudentPortrait({ portrait, className }: { portrait?: ImageRef | null; className?: string }) {
   if (!portrait?.url) {
     return (
       <div className="text-muted-foreground absolute inset-0 flex items-center justify-center bg-muted">
         <ImageIcon className="size-6" />
       </div>
-    );
-  }
-  if (crop) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={portrait.url}
-        alt={portrait.alt}
-        loading="lazy"
-        draggable={false}
-        style={{ width: `${crop.scale * 100}%`, marginTop: `${-crop.top * crop.scale * 100}%` }}
-        className={cn("absolute top-0 left-0 h-auto max-w-none", className)}
-      />
     );
   }
   return (
@@ -62,7 +34,6 @@ export function StoryCardPreview({
   roleLabel,
   readLabel = "Xem câu chuyện",
   portrait,
-  crop,
   index = 0,
   size = "md",
   className,
@@ -71,7 +42,6 @@ export function StoryCardPreview({
   roleLabel?: string;
   readLabel?: string;
   portrait?: ImageRef;
-  crop?: PortraitCrop;
   index?: number;
   /** `sm` for narrow previews (~150px wide). */
   size?: "md" | "sm";
@@ -82,7 +52,7 @@ export function StoryCardPreview({
     <div
       className={cn("relative aspect-[381.333/520] overflow-hidden rounded-[15px] bg-[#1a1a1a] text-white", className)}
     >
-      <StudentPortrait portrait={portrait} crop={crop} />
+      <StudentPortrait portrait={portrait} />
       <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,2,1,0)_0%,rgba(5,2,1,0.08)_42%,rgba(5,2,1,0.66)_70%,#050201_100%)]" />
       <div className={cn("absolute inset-x-0 top-0 flex items-start justify-between", sm ? "p-2.5" : "p-4")}>
         <span className={sm ? "text-[9px] leading-4" : "text-xs leading-5"}>{pad2(index + 1)} / HOOKED</span>

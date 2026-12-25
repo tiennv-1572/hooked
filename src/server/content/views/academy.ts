@@ -34,7 +34,7 @@ export function toAcademyCourse(course: CourseDto): AcademyCourse {
     modules: course.modules,
     benefits: course.benefits,
     image: toPhoto(course.image),
-    zoomTopLeft: course.zoomTopLeft || undefined,
+    overlay: course.overlay,
   };
 }
 
@@ -84,13 +84,12 @@ export function toAcademyView({
 // Student Stories
 
 export function toStudent(student: StudentDto): Student {
-  const { crop } = student.portrait;
   return {
     slug: student.slug,
     name: student.name,
     role: student.role,
     affiliation: student.affiliation,
-    portrait: crop ? { ...toPhoto(student.portrait), crop } : toPhoto(student.portrait),
+    portrait: toPhoto(student.portrait),
     story: student.story,
   };
 }

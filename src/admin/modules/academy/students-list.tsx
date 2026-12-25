@@ -157,7 +157,7 @@ export function StudentsList() {
       cell: ({ row }) => (
         <div className="flex min-w-48 items-center gap-3">
           <div className="relative h-12 w-9 shrink-0 overflow-hidden rounded-md border bg-muted">
-            <StudentPortrait portrait={row.original.portrait} crop={row.original.crop} />
+            <StudentPortrait portrait={row.original.portrait} />
           </div>
           <div className="min-w-0">
             <p className="truncate font-medium">{row.original.name}</p>
@@ -257,7 +257,7 @@ export function StudentsList() {
               renderItem={(student) => (
                 <>
                   <div className="relative h-10 w-8 shrink-0 overflow-hidden rounded border bg-muted">
-                    <StudentPortrait portrait={student.portrait} crop={student.crop} />
+                    <StudentPortrait portrait={student.portrait} />
                   </div>
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{student.name}</span>
                   <span className="text-muted-foreground text-xs">{student.role}</span>
@@ -460,7 +460,7 @@ function FeaturedStrip({
       <div className="flex -space-x-2">
         {students.slice(0, 5).map((student) => (
           <div key={student.id} className="relative size-9 overflow-hidden rounded-full border-2 border-card bg-muted">
-            <StudentPortrait portrait={student.portrait} crop={student.crop} />
+            <StudentPortrait portrait={student.portrait} />
           </div>
         ))}
         {!students.length ? (
@@ -539,7 +539,7 @@ function StudentGridCard({
     >
       <StudentPortrait
         portrait={student.portrait}
-        crop={student.crop}
+
         className="transition-transform duration-500 ease-out group-hover:scale-[1.04]"
       />
       <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,2,1,0.35)_0%,rgba(5,2,1,0)_22%,rgba(5,2,1,0.08)_45%,rgba(5,2,1,0.7)_72%,#050201_100%)]" />
