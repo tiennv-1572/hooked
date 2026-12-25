@@ -297,7 +297,7 @@ function LeadDetail({
               disabled={!noteChanged || update.isPending}
               onClick={() =>
                 update.mutate(
-                  { id: lead.id, patch: { note: note.trim() || undefined } },
+                  { id: lead.id, patch: { note: note.trim() } }, // "" clears it (a JSON PATCH drops undefined)
                   { onSuccess: () => toast.success("Đã lưu ghi chú.") },
                 )
               }

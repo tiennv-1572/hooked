@@ -11,11 +11,13 @@ import { RegisterButton } from "@/components/academy/register-button";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
+import { courseOverlayGradient, DEFAULT_COURSE_OVERLAY } from "@/lib/course-overlay";
 import { cn, pad2, wrapIndex } from "@/lib/utils";
 
 /**
  * Course carousel — one slide per CMS course (7 in the design), loop, drag/swipe (Figma 90.2 · RUNTIME / Academy 2494:3833).
- * - ≥ 1200px (`Academy / Course carousel` 2082:375, Slide=1..7): 1080×560 featured card over the course photo,
+ * - ≥ 1200px (`Academy / Course carousel` 2082:375, Slide=1..7): 1080×560 featured card over the course photo
+ *   (darkened behind the text only, at the level picked in the CMS),
  *   previous/next previews (title + thumbnail + arrow) on both sides and one pagination dot per course.
  * - < 1200px (`Academy / Course carousel / Mobile` 2821:5016): photo, `01 / 07` counter with round arrows,
  *   course facts and two CTAs — "Đăng ký ngay" (Registration) and "Nội dung khóa học" (Course program).
@@ -131,7 +133,11 @@ function CourseSlide({ course, index, total, active, onPrev, onNext }: CourseSli
             sizes="(min-width: 1200px) 1080px, (min-width: 768px) 672px, 100vw"
             priority={index === 0}
           />
-          <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(5,1,1,0.97)_0%,rgba(5,1,1,0.86)_40%,rgba(5,1,1,0.86)_67%,rgba(5,1,1,0.12)_100%)] desktop:block" />
+          {/* Readability overlay behind the text, level picked per course in the CMS (src/lib/course-overlay.ts). */}
+          <div
+            className="absolute inset-0 hidden desktop:block"
+            style={{ backgroundImage: courseOverlayGradient[course.overlay ?? DEFAULT_COURSE_OVERLAY] }}
+          />
         </div>
 
         <div className="flex items-center justify-between gap-3 desktop:hidden">
@@ -144,7 +150,8 @@ function CourseSlide({ course, index, total, active, onPrev, onNext }: CourseSli
           </div>
         </div>
 
-        <div className="relative flex flex-col gap-4 desktop:w-[580px] desktop:max-w-full desktop:gap-3">
+        {/* A soft shadow keeps the copy legible over the lighter overlays without darkening the photo. */}
+        <div className="relative flex flex-col gap-4 desktop:w-[min(580px,56%)] desktop:max-w-full desktop:gap-3 desktop:drop-shadow-[0_1px_14px_rgba(5,1,1,0.55)]">
           <h2 className="text-[28px] leading-[31px] font-extrabold text-white uppercase desktop:bg-[linear-gradient(90deg,var(--color-ivory),var(--color-white))] desktop:bg-clip-text desktop:text-[40px] desktop:leading-[48px] desktop:tracking-[-1.2px] desktop:text-transparent">
             {course.title}
           </h2>
@@ -207,18 +214,10 @@ function CourseSlide({ course, index, total, active, onPrev, onNext }: CourseSli
   );
 }
 
-/**
- * Course photo. Producer/Flip artwork carries a "HOOKED ACADEMY" lockup: desktop crops to its top-left
- * (Figma 156.25% fill), mobile shows the full artwork.
- */
+/** Course photo, cover-cropped to its frame (the CMS photo is shown as uploaded — no hidden crop options). */
 function CoursePhoto({ course, sizes, priority }: { course: AcademyCourse; sizes: string; priority?: boolean }) {
   return (
-    <div
-      className={cn(
-        "absolute inset-0",
-        course.zoomTopLeft && "desktop:right-auto desktop:bottom-auto desktop:size-[156.25%]",
-      )}
-    >
+    <div className="absolute inset-0">
       <Image
         src={course.image.src}
         alt={course.image.alt}
@@ -227,7 +226,7 @@ function CoursePhoto({ course, sizes, priority }: { course: AcademyCourse; sizes
         loading={priority ? "eager" : undefined}
         fetchPriority={priority ? "high" : undefined}
         draggable={false}
-        className={cn("object-cover select-none", course.zoomTopLeft && "desktop:object-left-top")}
+        className="object-cover select-none"
       />
     </div>
   );

@@ -1,25 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Check,
-  CircleCheck,
-  CircleDashed,
-  Database,
-  KeyRound,
-  LogOut,
-  Monitor,
-  Moon,
-  RotateCcw,
-  Sun,
-} from "lucide-react";
+import { Check, CircleCheck, CircleDashed, KeyRound, LogOut, Monitor, Moon, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { useConfirm } from "@/admin/components/cms/confirm-dialog";
 import { FieldRow, TextField } from "@/admin/components/cms/form-fields";
 import { PageHeader } from "@/admin/components/cms/page-header";
 import { Alert, AlertDescription } from "@/admin/components/ui/alert";
@@ -29,7 +17,7 @@ import { Skeleton } from "@/admin/components/ui/skeleton";
 import { Spinner } from "@/admin/components/ui/spinner";
 import { logout, useAuth } from "@/admin/lib/auth";
 import { authApi } from "@/admin/lib/cms/http-adapter";
-import { useCollection, useResetCms, useUpdateItem } from "@/admin/lib/cms/hooks";
+import { useCollection, useUpdateItem } from "@/admin/lib/cms/hooks";
 import {
   THEME_PRESETS,
   usePreferences,
@@ -51,7 +39,7 @@ export function AccountPage() {
   const me = users?.find((user) => user.id === session?.id) ?? users?.find((user) => user.email === session?.email);
 
   // The users list is the source of truth: keep the session in sync when the record changes elsewhere
-  // (edited from Người dùng, or restored by "Khôi phục dữ liệu mẫu").
+  // (edited from Người dùng).
   useEffect(() => {
     if (session && me && (me.name !== session.name || me.email !== session.email || me.role !== session.role)) {
       signIn({ ...session, name: me.name, email: me.email, role: me.role });
@@ -111,7 +99,6 @@ export function AccountPage() {
       <PreferencesCard />
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <DemoDataCard />
         <SessionCard />
       </div>
     </div>
@@ -531,56 +518,7 @@ function WidthPreview({ width }: { width: ContentWidth }) {
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// Demo data & session
-
-function DemoDataCard() {
-  const reset = useResetCms();
-  const confirm = useConfirm();
-  const isOwner = useAuth((state) => state.user?.role === "owner");
-
-  const onReset = async () => {
-    const ok = await confirm({
-      title: "Khôi phục dữ liệu mẫu?",
-      description:
-        "Toàn bộ nội dung trong database (khóa học, học viên, dự án, bài viết, trang, đăng ký tư vấn…) bị thay bằng dữ liệu mẫu và website cập nhật ngay. Tài khoản người dùng được giữ nguyên. Không thể hoàn tác.",
-      confirmLabel: "Khôi phục",
-      destructive: true,
-    });
-    if (ok) reset.mutate();
-  };
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Database className="text-muted-foreground size-4" /> Dữ liệu
-        </CardTitle>
-        <CardDescription>Nội dung xuất hiện trên website ngay khi lưu.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ul className="text-muted-foreground flex flex-col gap-2 text-sm">
-          <li className="flex gap-2">
-            <Check className="text-success mt-0.5 size-4 shrink-0" />
-            Nội dung ở trạng thái Nháp không hiển thị trên website.
-          </li>
-          <li className="flex gap-2">
-            <Check className="text-success mt-0.5 size-4 shrink-0" />
-            Khôi phục dữ liệu mẫu (chỉ Chủ sở hữu) đưa nội dung về như lúc cài đặt — dùng cho môi trường thử nghiệm.
-          </li>
-        </ul>
-      </CardContent>
-      <CardFooter className="justify-between gap-3">
-        <span className="text-muted-foreground text-xs">
-          {isOwner ? "Chỉ nên dùng trên môi trường thử nghiệm." : "Chỉ Chủ sở hữu được khôi phục dữ liệu."}
-        </span>
-        <Button variant="destructive" onClick={onReset} disabled={reset.isPending || !isOwner}>
-          {reset.isPending ? <Spinner /> : <RotateCcw />}
-          Khôi phục dữ liệu mẫu
-        </Button>
-      </CardFooter>
-    </Card>
-  );
-}
+// Session
 
 function SessionCard() {
   const router = useRouter();

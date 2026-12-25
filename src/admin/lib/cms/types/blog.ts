@@ -26,14 +26,14 @@ export type Post = Entity & {
   kicker: string;
   /** Introduction, rich-text HTML; its first ~160 characters are the index card text and meta description. */
   intro: string;
-  introCta?: LinkRef;
+  introCta?: LinkRef | null;
   cover: ImageRef;
   blocks: PostBlock[];
   tags: string[];
   author: string;
   status: PublishStatus;
   /** ISO date-time; scheduled when in the future. */
-  publishedAt?: string;
+  publishedAt?: string | null;
   seo: { title?: string; description?: string; image?: ImageRef };
 };
 

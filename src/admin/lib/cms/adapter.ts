@@ -22,9 +22,6 @@ export interface CmsAdapter {
 
   /** Store a file and register it in the media library. */
   upload(file: File, folder?: string): Promise<MediaAsset>;
-
-  /** Replace all content with the seed (owner only on the API; users are kept). */
-  reset(): Promise<void>;
 }
 
 export class CmsError extends Error {

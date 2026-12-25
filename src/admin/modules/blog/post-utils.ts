@@ -16,7 +16,7 @@ export const POST_STATE_LABEL: Record<PostState, string> = {
   published: "Đã xuất bản",
 };
 
-export function postState(post: { status: PublishStatus; publishedAt?: string }, now: number): PostState {
+export function postState(post: { status: PublishStatus; publishedAt?: string | null }, now: number): PostState {
   if (post.status !== "published") return "draft";
   if (post.publishedAt && Date.parse(post.publishedAt) > now) return "scheduled";
   return "published";
