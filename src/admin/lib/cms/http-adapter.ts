@@ -70,9 +70,6 @@ export const httpAdapter: CmsAdapter = {
     form.set("folder", folder);
     return call<MediaAsset>("/media/upload", { method: "POST", body: form });
   },
-  reset: async () => {
-    await call("/reset", { method: "POST" });
-  },
 };
 
 // ---------------------------------------------------------------------------------------------------------

@@ -14,8 +14,8 @@ Giao diện dựa trên template [arhamkhnz/next-shadcn-admin-dashboard](https:/
 - **Mời người dùng**: chưa có dịch vụ email nên admin đặt **mật khẩu tạm** (sinh sẵn, có nút sao chép) và tự gửi cho người được mời. Tài khoản "Đã mời" chuyển sang "Đang hoạt động" ở lần đăng nhập đầu. "Tạo mật khẩu tạm mới" dùng khi người dùng quên mật khẩu.
 - Phân quyền phía server (`withAdmin`):
   - **Biên tập viên** sửa được nội dung, không quản lý được người dùng.
-  - **Quản trị viên** quản lý người dùng.
-  - **Chủ sở hữu** có thêm quyền "Khôi phục dữ liệu mẫu" (`POST /api/admin/reset`).
+  - **Quản trị viên** quản lý người dùng (trừ Chủ sở hữu).
+  - **Chủ sở hữu** quản lý mọi người dùng và chỉ định Chủ sở hữu.
 
 ## API quản trị (nội bộ)
 
@@ -28,7 +28,6 @@ Giao diện dựa trên template [arhamkhnz/next-shadcn-admin-dashboard](https:/
 | POST               | `/api/admin/collections/{key}/bulk-delete` · `/reorder` | `{ ids }`                                                      |
 | GET, PUT           | `/api/admin/singletons/{key}`                           | Trang, cài đặt, điều hướng                                     |
 | POST               | `/api/admin/media/upload`                               | multipart `file` + `folder`: ảnh ≤ 8 MB, lưu `storage/uploads` |
-| POST               | `/api/admin/reset`                                      | Chỉ Chủ sở hữu                                                 |
 
 Mỗi lần ghi đều chạy `invalidate(...affectedKeys(key))` (`src/server/api/admin-keys.ts`) để website và `/api/v1` không trả nội dung cũ. API công khai cho website: xem `plan/08-api.md`.
 

@@ -167,15 +167,3 @@ export function useUpload() {
     onError: (error) => toast.error(errorMessage(error)),
   });
 }
-
-export function useResetCms() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: () => cms.reset(),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: cmsKeys.all });
-      toast.success("Đã khôi phục dữ liệu mẫu.");
-    },
-    onError: (error) => toast.error(errorMessage(error)),
-  });
-}

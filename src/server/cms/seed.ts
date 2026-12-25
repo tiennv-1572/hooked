@@ -21,19 +21,6 @@ const TABLES = {
   users: schema.users,
 } as const satisfies Record<CollectionKey, unknown>;
 
-/** Content tables restored by "Khôi phục dữ liệu mẫu" (admin accounts are kept). */
-const CONTENT_KEYS: CollectionKey[] = [
-  "courseCategories",
-  "courses",
-  "students",
-  "leads",
-  "projects",
-  "projectCategories",
-  "posts",
-  "partners",
-  "media",
-];
-
 type SeedOptions = { reset?: boolean; log?: (line: string) => void };
 
 /** Insert seed data into empty tables; with `reset`, wipe every CMS table first. */
@@ -65,16 +52,4 @@ export async function seedDatabase({ reset = false, log = () => {} }: SeedOption
   }
   log(`✔ singletons: ${Object.keys(singletonSeeds).length} documents (existing ones kept)`);
   return { password };
-}
-
-/** Restore website content to the seed (CMS "Khôi phục dữ liệu mẫu"). */
-export async function resetContent() {
-  const db = getDb();
-  for (const key of CONTENT_KEYS) await db.delete(TABLES[key]);
-  await db.delete(schema.projectCategoryLinks);
-  await db.delete(schema.singletons);
-  for (const key of CONTENT_KEYS) await insertItems(key, collectionSeeds[key] as never);
-  for (const [key, value] of Object.entries(singletonSeeds)) {
-    await db.insert(schema.singletons).values({ key, doc: value as Record<string, unknown>, updatedAt: new Date() });
-  }
 }

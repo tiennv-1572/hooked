@@ -234,16 +234,6 @@ export const localAdapter: CmsAdapter = {
     await writeCollection("media", [asset, ...items]);
     return clone(asset);
   },
-
-  async reset() {
-    await wait();
-    if (store) {
-      await Promise.all([
-        ...Object.keys(collectionSeeds).map((key) => del(collectionKey(key), store)),
-        ...Object.keys(singletonSeeds).map((key) => del(singletonKey(key), store)),
-      ]);
-    }
-  },
 };
 
 /** Seed values (used by "Khôi phục mặc định" buttons on singleton editors). */
