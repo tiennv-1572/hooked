@@ -134,7 +134,7 @@ export function postToForm(post: Post): PostForm {
     tags: post.tags ?? [],
     author: post.author ?? DEFAULT_AUTHOR,
     status: post.status,
-    publishedAt: post.publishedAt,
+    publishedAt: post.publishedAt ?? undefined,
     seo: { title: post.seo?.title ?? "", description: post.seo?.description ?? "", image: post.seo?.image },
   };
 }
@@ -145,16 +145,18 @@ export function formToPost(values: PostForm): Omit<Post, "id" | "createdAt" | "u
     title: values.title.trim(),
     kicker: values.kicker.trim(),
     intro: values.intro.trim(),
+    // Cleared values are null, not undefined: saving is a JSON PATCH, which drops undefined keys (old value kept).
     introCta: values.introCta.enabled
       ? { label: values.introCta.label.trim(), href: values.introCta.href.trim() }
-      : undefined,
+      : null,
     cover: values.cover,
     blocks: values.blocks.map(blockToItem),
     tags: values.tags,
     author: values.author.trim(),
     status: values.status,
     // Publishing without a date publishes now.
-    publishedAt: values.status === "published" ? (values.publishedAt ?? new Date().toISOString()) : values.publishedAt,
+    publishedAt:
+      values.status === "published" ? (values.publishedAt ?? new Date().toISOString()) : (values.publishedAt ?? null),
     seo: {
       title: values.seo.title.trim() || undefined,
       description: values.seo.description.trim() || undefined,
